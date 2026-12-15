@@ -1,0 +1,35 @@
+name: release
+
+# Publish a release in the GitHub UI (Releases -> Draft a new release, tag e.g. v0.1.0)
+# and this workflow builds tcpmonitor.exe on Windows and attaches the zip and checksums.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  windows-x64:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --release
+      - run: cargo build --release
+      - name: Package
+        shell: pwsh
+        run: |
+          $name = "tcpmonitor-${{ github.event.release.tag_name }}-windows-x64"
+          New-Item -ItemType Directory $name | Out-Null
+          Copy-Item target/release/tcpmonitor.exe, README.md, config.example.toml $name
+          Compress-Archive -Path $name -DestinationPath "$name.zip"
+          $files = @("$name.zip", "$name/tcpmonitor.exe")
+          $files | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_ -Algorithm SHA256).Hash.ToLower(), (Split-Path $_ -Leaf) } |
+            Set-Content SHA256SUMS.txt
+          "ZIP=$name.zip" | Out-File -Append $env:GITHUB_ENV
+      - name: Upload to release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" "$env:ZIP" SHA256SUMS.txt --clobber
