@@ -1,0 +1,53 @@
+poll_interval_ms = 1000
+device_poll_interval_ms = 3000
+log_dir = 'C:\ProgramData\TcpMonitor\logs'
+log_jsonl = true
+log_text = true
+log_csv = true
+retention_days = 90
+log_loopback = false
+log_udp = true
+log_state_changes = false
+log_process_events = true
+monitor_devices = true
+startup_snapshot = true
+
+[rules]
+suspicious_ports = [
+    23,
+    1337,
+    2323,
+    3389,
+    4444,
+    5555,
+    5900,
+    6666,
+    6667,
+    6697,
+    8291,
+    9001,
+    9050,
+    12345,
+    20000,
+    31337,
+]
+alert_new_listener = true
+alert_inbound_public = true
+blocklist = []
+watched_processes = [
+    "powershell.exe",
+    "pwsh.exe",
+    "cmd.exe",
+    "wscript.exe",
+    "cscript.exe",
+    "mshta.exe",
+    "rundll32.exe",
+    "regsvr32.exe",
+    "certutil.exe",
+    "bitsadmin.exe",
+    "msbuild.exe",
+    "installutil.exe",
+]
+trusted_processes = []
+max_connections_per_process = 300
+alert_user_writable_path = true
